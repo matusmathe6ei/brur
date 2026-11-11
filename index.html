@@ -1,265 +1,514 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Produto - Aliança</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-            line-height: 1.5;
-            background-color: #f9f9f9;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1360, initial-scale=1.0">
+<title>Painel do Dono | Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  
+  body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    width: 1360px;
+    height: 768px;
+    overflow: hidden;
+    padding: 15px;
+  }
 
-        header img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    margin-bottom: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    animation: slideDown 0.6s ease-out;
+  }
 
-        .product-container {
-            max-width: 900px;
-            margin: 20px auto;
-            padding: 20px;
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-        }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-        .image-gallery {
-            position: relative;
-            max-width: 400px;
-            margin: auto;
-            text-align: center;
-        }
+  header h1 { 
+    font-size: 1.5rem; 
+    background: linear-gradient(90deg,#60a5fa,#a78bfa); 
+    -webkit-background-clip: text; 
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-        .product-image {
-            width: 100%;
-            border-radius: 6px;
-            display: block;
-        }
+  header h1 i {
+    -webkit-text-fill-color: #60a5fa;
+  }
 
-        .arrow {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 28px;
-            font-weight: bold;
-            color: #333;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 50%;
-            padding: 8px 12px;
-            cursor: pointer;
-            user-select: none;
-            transition: background 0.3s ease;
-        }
+  header .date { 
+    color: #94a3b8; 
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-        .arrow:hover {
-            background: rgba(200, 200, 200, 0.9);
-        }
+  .live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(74,222,128,0.15);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: #4ade80;
+  }
 
-        .arrow-left {
-            left: -40px;
-        }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
 
-        .arrow-right {
-            right: -40px;
-        }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+  }
 
-        /* Linha de separação */
-        .divider {
-            width: 90%;
-            margin: 12px auto;
-            border: none;
-            border-top: 1px solid #333; /* cinza escuro quase preto */
-        }
+  .dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    height: calc(100vh - 120px);
+  }
 
-        /* Avaliação abaixo da linha */
-        .rating {
-            margin-top: 10px;
-            text-align: left;
-            font-size: 16px;
-            color: #444;
-        }
+  .side {
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    animation: fadeIn 0.8s ease-out;
+    overflow-y: auto;
+  }
 
-        .stars {
-            color: #ffcc00;
-            font-size: 18px;
-            margin-left: 6px;
-        }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-        .product-title {
-            margin-top: 25px;
-            font-size: 22px;
-            font-weight: bold;
-            color: #333;
-        }
+  .side:nth-child(2) {
+    animation-delay: 0.2s;
+  }
 
-        .product-code {
-            font-size: 14px;
-            color: #777;
-            margin-bottom: 15px;
-        }
+  .side-title {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(96,165,250,0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-        .price-section {
-            margin: 15px 0;
-            font-size: 16px;
-        }
+  .side-title i {
+    font-size: 1.3rem;
+    color: #60a5fa;
+  }
 
-        .price-section strong {
-            display: block;
-            font-size: 20px;
-            color: #c40000;
-            margin-bottom: 10px;
-        }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 15px;
+  }
 
-        .buy-button {
-            display: inline-block;
-            padding: 14px 40px; /* botão mais largo */
-            font-size: 18px;
-            font-weight: bold;
-            color: #fff;
-            background-color: #28a745; /* verde */
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
+  .card {
+    background: linear-gradient(135deg, rgba(96,165,250,0.15), rgba(167,139,250,0.1));
+    border: 1px solid rgba(96,165,250,0.2);
+    padding: 15px;
+    border-radius: 10px;
+    transition: all 0.3s;
+    animation: cardPop 0.6s ease-out backwards;
+  }
 
-        .buy-button:hover {
-            background-color: #218838;
-        }
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+  .card:nth-child(4) { animation-delay: 0.4s; }
 
-        .description {
-            margin-top: 20px;
-        }
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
 
-        .description h3 {
-            font-size: 18px;
-            margin-bottom: 10px;
-            color: #444;
-        }
+  .card:hover { 
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(96,165,250,0.2);
+  }
 
-        .description p, .description li {
-            font-size: 15px;
-            color: #555;
-        }
+  .card .label { 
+    font-size: 0.75rem; 
+    color: #94a3b8; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-        .info-table {
-            margin-top: 10px;
-            border-collapse: collapse;
-            width: 100%;
-        }
+  .card .label i {
+    font-size: 0.85rem;
+  }
 
-        .info-table td {
-            padding: 6px 8px;
-            border-bottom: 1px solid #ddd;
-        }
+  .card .value { 
+    font-size: 1.4rem; 
+    font-weight: bold; 
+    margin-top: 5px; 
+    color: #f1f5f9;
+    transition: all 0.3s;
+  }
 
-        .info-table td:first-child {
-            font-weight: bold;
-            width: 180px;
-        }
-    </style>
+  .card .value.updating {
+    animation: valueUpdate 0.5s ease-out;
+  }
+
+  @keyframes valueUpdate {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); color: #4ade80; }
+    100% { transform: scale(1); }
+  }
+
+  .card .change { 
+    font-size: 0.75rem; 
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .up { color: #4ade80; }
+  .down { color: #f87171; }
+
+  .chart-box {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 10px;
+  }
+
+  .chart-box h3 { 
+    font-size: 0.9rem; 
+    margin-bottom: 10px; 
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chart-box h3 i {
+    color: #60a5fa;
+  }
+
+  .stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border-left: 3px solid #60a5fa;
+    animation: slideRight 0.5s ease-out backwards;
+  }
+
+  .stat-item:nth-child(1) { animation-delay: 0.2s; }
+  .stat-item:nth-child(2) { animation-delay: 0.3s; }
+  .stat-item:nth-child(3) { animation-delay: 0.4s; }
+  .stat-item:nth-child(4) { animation-delay: 0.5s; }
+
+  @keyframes slideRight {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .stat-item .rank {
+    background: #60a5fa;
+    color: #0f172a;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold;
+    font-size: 0.8rem;
+    margin-right: 10px;
+  }
+
+  .stat-item .info { flex: 1; }
+  .stat-item .name { font-weight: 500; font-size: 0.9rem; }
+  .stat-item .sub { font-size: 0.75rem; color: #94a3b8; }
+  .stat-item .amount { font-weight: bold; color: #4ade80; font-size: 0.9rem; }
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+
+  .history-table th {
+    text-align: left;
+    padding: 8px;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .history-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.85rem;
+  }
+
+  .history-table tr {
+    animation: fadeInRow 0.4s ease-out backwards;
+  }
+
+  .history-table tr:nth-child(1) { animation-delay: 0.3s; }
+  .history-table tr:nth-child(2) { animation-delay: 0.4s; }
+  .history-table tr:nth-child(3) { animation-delay: 0.5s; }
+  .history-table tr:nth-child(4) { animation-delay: 0.6s; }
+  .history-table tr:nth-child(5) { animation-delay: 0.7s; }
+  .history-table tr:nth-child(6) { animation-delay: 0.8s; }
+
+  @keyframes fadeInRow {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    padding: 3px 8px;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .badge.pago { background: rgba(74,222,128,0.15); color: #4ade80; }
+  .badge.pendente { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  .badge.cancelado { background: rgba(248,113,113,0.15); color: #f87171; }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(96,165,250,0.3);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(96,165,250,0.5);
+  }
+</style>
 </head>
 <body>
 
-    <header>
-        <img src="cabeçario.jpg" alt="Cabeçalho do site">
-    </header>
+<header>
+  <h1><i class="fas fa-store"></i> Painel do Dono</h1>
+  <div class="date">
+    <div class="live-indicator">
+      <div class="live-dot"></div>
+      <span>AO VIVO</span>
+    </div>
+    <i class="fas fa-calendar"></i>
+    <span>Quinta-feira, 12 de Novembro de 2026</span>
+  </div>
+</header>
 
-    <div class="product-container">
-        
-        <!-- Galeria com setas -->
-        <div class="image-gallery">
-            <span class="arrow arrow-left">&#10094;</span>
-            <img src="1.jpg" alt="Imagem do Produto" class="product-image">
-            <span class="arrow arrow-right">&#10095;</span>
-        </div>
+<div class="dashboard">
 
-        <!-- Linha de separação -->
-        <hr class="divider">
+  <!-- LADO ESQUERDO: VALORES RENDIDOS -->
+  <div class="side">
+    <div class="side-title"><i class="fas fa-chart-line"></i> Valores Rendimento</div>
 
-        <!-- Avaliação abaixo da linha -->
-        <div class="rating">
-            4.8 
-            <span class="stars">★★★★☆</span>
-        </div>
-
-        <h1 class="product-title" id="productName">Aliança Anatômica de Ouro 2k 750 e Ouro Branco 2k 0750 Largura 5.0mm Espessura 1.5mm</h1>
-        <p class="product-code">Código: ALF3101</p>
-
-        <div class="price-section">
-            <strong id="productPrice">Por R$11.616,91</strong>
-
-            <!-- Botão Comprar -->
-            <a href="#" id="buyButton" class="buy-button">Comprar agora</a>
-
-            <p>ou R$10.455,22 <b>(10% de desconto à vista)</b></p>
-            <p>ou 10x R$1.559,70 com juros de 2.99% a.m.</p>
-        </div>
-
-        <div class="description">
-            <h3>Descrição sobre o produto</h3>
-            <p><b>Descrição | Perguntas Frequentes | Comentários a este produto: 78</b></p>
-            
-            <h3>Informações do produto</h3>
-            <table class="info-table">
-                <tr>
-                    <td>REF:</td>
-                    <td>ALF3101</td>
-                </tr>
-                <tr>
-                    <td>Tipo:</td>
-                    <td>Aliança</td>
-                </tr>
-                <tr>
-                    <td>Espessura:</td>
-                    <td>1.5 mm</td>
-                </tr>
-                <tr>
-                    <td>Largura:</td>
-                    <td>5.0 mm</td>
-                </tr>
-                <tr>
-                    <td>Peso:</td>
-                    <td>7.00 g</td>
-                </tr>
-                <tr>
-                    <td>Material:</td>
-                    <td>Ouro 2k 750</td>
-                </tr>
-                <tr>
-                    <td>Prazo de entrega:</td>
-                    <td>De 3 a 10 dias úteis após a confirmação do pedido e pagamento.</td>
-                </tr>
-                <tr>
-                    <td>Garantia:</td>
-                    <td>Permanente da Fábrica</td>
-                </tr>
-                <tr>
-                    <td>Observação:</td>
-                    <td>A aliança é fabricada sob encomenda, selecione o tamanho correto do seu aro.</td>
-                </tr>
-                <tr>
-                    <td>Origem:</td>
-                    <td>Made in Brazil</td>
-                </tr>
-            </table>
-        </div>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="label"><i class="fas fa-dollar-sign"></i> Receita do Mês</div>
+        <div class="value" id="receita">R$ 0</div>
+        <div class="change up"><i class="fas fa-arrow-up"></i> 12,4% vs mês anterior</div>
+      </div>
+      <div class="card">
+        <div class="label"><i class="fas fa-wallet"></i> Lucro Líquido</div>
+        <div class="value" id="lucro">R$ 0</div>
+        <div class="change up"><i class="fas fa-arrow-up"></i> 8,2%</div>
+      </div>
+      <div class="card">
+        <div class="label"><i class="fas fa-receipt"></i> Despesas</div>
+        <div class="value" id="despesas">R$ 0</div>
+        <div class="change down"><i class="fas fa-arrow-up"></i> 3,1%</div>
+      </div>
+      <div class="card">
+        <div class="label"><i class="fas fa-shopping-cart"></i> Ticket Médio</div>
+        <div class="value" id="ticket">R$ 0</div>
+        <div class="change up"><i class="fas fa-arrow-up"></i> 5,7%</div>
+      </div>
     </div>
 
-    <script>
-        // Captura os valores do produto
-        const productName = document.getElementById("productName").innerText;
-        const productPrice = document.getElementById("productPrice").innerText;
+    <div class="chart-box">
+      <h3><i class="fas fa-chart-area"></i> Receita dos Últimos 7 Dias</h3>
+      <canvas id="receitaChart" height="120"></canvas>
+    </div>
+  </div>
 
-        // Define o link do botão com parâmetros
-        document.getElementById("buyButton").href = `s.html?name=${encodeURIComponent(productName)}&price=${encodeURIComponent(productPrice)}`;
-    </script>
+  <!-- LADO DIREITO: ESTATÍSTICAS + HISTÓRICO -->
+  <div class="side">
+    <div class="side-title"><i class="fas fa-chart-bar"></i> Estatísticas & Histórico</div>
+
+    <div class="chart-box" style="margin-bottom:15px;">
+      <h3><i class="fas fa-trophy"></i> Produtos Mais Vendidos</h3>
+      <div class="stat-item">
+        <div class="rank">1</div>
+        <div class="info"><div class="name">Camiseta Premium</div><div class="sub">312 unidades</div></div>
+        <div class="amount">R$ 15.600</div>
+      </div>
+      <div class="stat-item">
+        <div class="rank">2</div>
+        <div class="info"><div class="name">Tênis Esportivo</div><div class="sub">187 unidades</div></div>
+        <div class="amount">R$ 28.050</div>
+      </div>
+      <div class="stat-item">
+        <div class="rank">3</div>
+        <div class="info"><div class="name">Boné Estiloso</div><div class="sub">245 unidades</div></div>
+        <div class="amount">R$ 7.350</div>
+      </div>
+      <div class="stat-item">
+        <div class="rank">4</div>
+        <div class="info"><div class="name">Mochila Urbana</div><div class="sub">98 unidades</div></div>
+        <div class="amount">R$ 14.700</div>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <h3><i class="fas fa-history"></i> Histórico de Vendas Recentes</h3>
+      <table class="history-table">
+        <thead>
+          <tr><th>Cliente</th><th>Valor</th><th>Status</th><th>Hora</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ana Silva</td><td>R$ 245,00</td><td><span class="badge pago">Pago</span></td><td>14:32</td></tr>
+          <tr><td>Carlos Souza</td><td>R$ 89,90</td><td><span class="badge pago">Pago</span></td><td>14:15</td></tr>
+          <tr><td>Maria Oliveira</td><td>R$ 430,00</td><td><span class="badge pendente">Pendente</span></td><td>13:58</td></tr>
+          <tr><td>João Pereira</td><td>R$ 156,70</td><td><span class="badge pago">Pago</span></td><td>13:40</td></tr>
+          <tr><td>Beatriz Lima</td><td>R$ 67,50</td><td><span class="badge cancelado">Cancelado</span></td><td>13:22</td></tr>
+          <tr><td>Rafael Costa</td><td>R$ 520,00</td><td><span class="badge pago">Pago</span></td><td>12:55</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Animação de contadores subindo em tempo real
+  function animateValue(element, start, end, duration, prefix = 'R$ ') {
+    let startTimestamp = null;
+    const step = (timestamp) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      const value = Math.floor(progress * (end - start) + start);
+      element.textContent = prefix + value.toLocaleString('pt-BR');
+      
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        element.classList.add('updating');
+        setTimeout(() => element.classList.remove('updating'), 500);
+      }
+    };
+    window.requestAnimationFrame(step);
+  }
+
+  // Iniciar animações dos valores
+  setTimeout(() => {
+    animateValue(document.getElementById('receita'), 0, 84320, 2000);
+    animateValue(document.getElementById('lucro'), 0, 27890, 2000);
+    animateValue(document.getElementById('despesas'), 0, 56430, 2000);
+    animateValue(document.getElementById('ticket'), 0, 142, 2000, 'R$ ');
+  }, 500);
+
+  // Atualização em tempo real a cada 5 segundos
+  setInterval(() => {
+    const receita = document.getElementById('receita');
+    const currentValue = parseInt(receita.textContent.replace(/[^\d]/g, ''));
+    const newValue = currentValue + Math.floor(Math.random() * 500) + 100;
+    animateValue(receita, currentValue, newValue, 1000);
+  }, 5000);
+
+  // Gráfico com animação
+  const ctx = document.getElementById('receitaChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Sex 06', 'Sáb 07', 'Dom 08', 'Seg 09', 'Ter 10', 'Qua 11', 'Qui 12'],
+      datasets: [{
+        label: 'Receita (R$)',
+        data: [9800, 12400, 8900, 11200, 13500, 14800, 15600],
+        borderColor: '#60a5fa',
+        backgroundColor: 'rgba(96,165,250,0.2)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 3,
+        pointBackgroundColor: '#a78bfa',
+        pointRadius: 5,
+        pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: {
+        duration: 2000,
+        easing: 'easeOutQuart'
+      },
+      plugins: { 
+        legend: { 
+          labels: { color: '#cbd5e1' } 
+        } 
+      },
+      scales: {
+        x: { 
+          ticks: { color: '#94a3b8' }, 
+          grid: { color: 'rgba(255,255,255,0.05)' } 
+        },
+        y: { 
+          ticks: { color: '#94a3b8' }, 
+          grid: { color: 'rgba(255,255,255,0.05)' } 
+        }
+      }
+    }
+  });
+
+  // Atualizar gráfico em tempo real
+  setInterval(() => {
+    const chart = Chart.getChart('receitaChart');
+    if (chart) {
+      chart.data.datasets[0].data = chart.data.datasets[0].data.map(val => 
+        val + Math.floor(Math.random() * 500) - 200
+      );
+      chart.update('none');
+    }
+  }, 8000);
+</script>
 
 </body>
 </html>
